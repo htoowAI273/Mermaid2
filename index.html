@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mermaid Dream Palace - Kids Dress Up</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: 'Fredoka', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0077b6, #00b4d8, #90e0ef);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 12px;
+    color: #fff;
+    text-shadow: 0 3px 8px rgba(0, 50, 120, 0.4);
+  }
+
+  .header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    background: linear-gradient(to bottom, #fff7ad, #ffa9f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+  }
+
+  .game-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    max-width: 1100px;
+    width: 100%;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  /* Left Navigation Buttons */
+  .sidebar-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 170px;
+  }
+
+  .tab-btn {
+    background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+    border: 3px solid #e0aaff;
+    color: white;
+    padding: 12px 14px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    transition: transform 0.15s, background 0.2s;
+    text-align: left;
+  }
+
+  .tab-btn:hover { transform: scale(1.04); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ff4d94, #ff85a1);
+    border-color: #fff;
+    box-shadow: 0 0 15px rgba(255, 133, 161, 0.8);
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .btn-save, .btn-reset {
+    flex: 1;
+    padding: 10px;
+    border: 3px solid #fff;
+    border-radius: 16px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.15s;
+  }
+  .btn-save { background: linear-gradient(135deg, #ffbe0b, #fb5607); }
+  .btn-reset { background: linear-gradient(135deg, #3a86ff, #4361ee); }
+  .btn-save:hover, .btn-reset:hover { transform: scale(1.05); }
+
+  /* Center Stage */
+  .stage {
+    flex: 1;
+    min-width: 300px;
+    max-width: 440px;
+    height: 540px;
+    border-radius: 28px;
+    border: 5px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 12px 30px rgba(0, 30, 80, 0.35);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.5s ease;
+  }
+
+  /* Backgrounds */
+  .bg-palace { background: radial-gradient(circle at 50% 25%, #caf0f8, #0096c7 55%, #023e8a); }
+  .bg-coral { background: radial-gradient(circle at 50% 20%, #ffccd5, #ff758f 50%, #590d22); }
+  .bg-lagoon { background: radial-gradient(circle at 50% 20%, #d8f3dc, #40916c 55%, #1b4332); }
+  .bg-magic { background: radial-gradient(circle at 50% 20%, #f3d5ff, #9d4edd 55%, #240046); }
+
+  .bubble {
+    position: absolute;
+    bottom: -30px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: rise infinite ease-in;
+    pointer-events: none;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0.7; }
+    100% { transform: translateY(-600px) scale(1.3); opacity: 0; }
+  }
+
+  #mermaid-svg {
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+  }
+
+  /* Right Selection Panel */
+  .sidebar-right {
+    width: 300px;
+    background: rgba(123, 44, 191, 0.45);
+    backdrop-filter: blur(12px);
+    border: 4px solid rgba(255, 255, 255, 0.75);
+    border-radius: 25px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .panel-title {
+    color: #fff;
+    font-size: 1.25rem;
+    text-align: center;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .option-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 700;
+    color: #4a0e78;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .option-card:hover { transform: translateY(-2px); }
+  .option-card.selected {
+    border-color: #ffbe0b;
+    background: #fff9db;
+    box-shadow: 0 0 12px #ffbe0b;
+  }
+
+  .color-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .color-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    transition: transform 0.15s;
+  }
+  .color-dot:hover { transform: scale(1.15); }
+  .color-dot.selected {
+    border-color: #ffbe0b;
+    transform: scale(1.18);
+    box-shadow: 0 0 10px #ffbe0b;
+  }
+
+  .sub-label {
+    color: #fff;
+    font-size: 0.95rem;
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar-left {
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab-btn { flex: 1 1 30%; text-align: center; font-size: 0.9rem; padding: 10px; }
+    .action-btns { width: 100%; margin-top: 5px; }
+    .sidebar-right { width: 100%; max-width: 440px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Mermaid Dream Palace</h1>
+</div>
+
+<div class="game-container">
+  <!-- Left Menu -->
+  <div class="sidebar-left">
+    <button class="tab-btn active" data-tab="hair">Hairstyle</button>
+    <button class="tab-btn" data-tab="top">Dresses / Tops</button>
+    <button class="tab-btn" data-tab="tail">Mermaid Tail</button>
+    <button class="tab-btn" data-tab="accessory">Accessories</button>
+    <button class="tab-btn" data-tab="skin">Skin & Eyes</button>
+    <button class="tab-btn" data-tab="bg">Background</button>
+
+    <div class="action-btns">
+      <button class="btn-save" id="saveBtn">Save Photo</button>
+      <button class="btn-reset" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <!-- Center Character Stage -->
+  <div class="stage bg-palace" id="stage">
+    <div class="bubble" style="left:12%; width:18px; height:18px; animation-duration:6s;"></div>
+    <div class="bubble" style="left:28%; width:12px; height:12px; animation-duration:8s; animation-delay:1s;"></div>
+    <div class="bubble" style="left:75%; width:22px; height:22px; animation-duration:7s; animation-delay:2s;"></div>
+    <div class="bubble" style="left:86%; width:14px; height:14px; animation-duration:5s; animation-delay:0.5s;"></div>
+
+    <svg id="mermaid-svg" viewBox="0 0 360 520" xmlns="http://www.w3.org/2000/svg">
+      <!-- Back Hair -->
+      <g id="hair-back"></g>
+
+      <!-- Mermaid Tail -->
+      <g id="mermaid-tail-group">
+        <!-- Tail Body -->
+        <path id="tail-body" d="M148 275 Q140 360 155 425 Q162 450 175 455 Q195 450 205 420 Q220 355 212 275 Z" fill="#00b4d8" stroke="#ffffff" stroke-width="2"/>
+        <!-- Tail Fins -->
+        <path id="tail-fin-left" d="M175 450 Q120 445 105 495 Q150 498 175 468 Z" fill="#48cae4" stroke="#ffffff" stroke-width="2"/>
+        <path id="tail-fin-right" d="M175 450 Q230 445 255 495 Q205 498 175 468 Z" fill="#48cae4" stroke="#ffffff" stroke-width="2"/>
+        <!-- Decorative Scales -->
+        <g id="tail-scales" opacity="0.45" fill="none" stroke="#ffffff" stroke-width="2">
+          <path d="M155 310 Q168 320 180 310 Q192 320 205 310"/>
+          <path d="M152 340 Q166 350 180 340 Q194 350 208 340"/>
+          <path d="M156 370 Q168 380 180 370 Q192 380 204 370"/>
+          <path d="M162 400 Q175 410 188 400 Q198 408 202 400"/>
+        </g>
+        <!-- Skirt / Waist Frill -->
+        <path id="waist-frill" d="M142 270 Q180 295 218 270 Q235 310 212 318 Q180 298 148 318 Q125 310 142 270 Z" fill="#e0aaff" opacity="0.9" stroke="#ffffff" stroke-width="2"/>
+      </g>
+
+      <!-- Arms -->
+      <path id="arm-left" d="M152 195 Q122 225 110 265 Q116 272 124 266 Q135 232 158 212 Z" fill="#ffdfd3"/>
+      <path id="arm-right" d="M208 195 Q238 225 250 265 Q244 272 236 266 Q225 232 202 212 Z" fill="#ffdfd3"/>
+
+      <!-- Torso & Neck -->
+      <rect id="neck" x="169" y="162" width="22" height="28" rx="8" fill="#ffdfd3"/>
+      <path id="torso" d="M150 188 Q180 178 210 188 L212 275 Q180 285 148 275 Z" fill="#ffdfd3"/>
+
+      <!-- Top / Dress -->
+      <g id="top-group"></g>
+
+      <!-- Head -->
+      <ellipse id="face" cx="180" cy="128" rx="44" ry="48" fill="#ffdfd3"/>
+      <!-- Blush -->
+      <ellipse cx="152" cy="140" rx="9" ry="5" fill="#ff8fab" opacity="0.55"/>
+      <ellipse cx="208" cy="140" rx="9" ry="5" fill="#ff8fab" opacity="0.55"/>
+
+      <!-- Eyes -->
+      <g id="eyes">
+        <ellipse cx="161" cy="128" rx="10" ry="12" fill="#ffffff"/>
+        <circle id="iris-left" cx="161" cy="129" r="7.5" fill="#0077b6"/>
+        <circle cx="161" cy="129" r="3.8" fill="#1a1a2e"/>
+        <circle cx="164" cy="125" r="2.5" fill="#ffffff"/>
+
+        <ellipse cx="199" cy="128" rx="10" ry="12" fill="#ffffff"/>
+        <circle id="iris-right" cx="199" cy="129" r="7.5" fill="#0077b6"/>
+        <circle cx="199" cy="129" r="3.8" fill="#1a1a2e"/>
+        <circle cx="202" cy="125" r="2.5" fill="#ffffff"/>
+      </g>
+
+      <!-- Eyebrows -->
+      <path d="M150 112 Q161 106 172 112" fill="none" stroke="#8d5524" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M188 112 Q199 106 210 112" fill="none" stroke="#8d5524" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- Smile -->
+      <path d="M170 151 Q180 160 190 151" fill="none" stroke="#d90429" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- Front Hair -->
+      <g id="hair-front"></g>
+
+      <!-- Accessories (Crown / Starfish / Necklace) -->
+      <g id="accessory-group"></g>
+    </svg>
+  </div>
+
+  <!-- Right Customization Panel -->
+  <div class="sidebar-right">
+    <div class="panel-title" id="panelTitle">Hairstyle</div>
+    <div id="panelContent"></div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    hairStyle: 'wavy',
+    hairColor: '#e63946',
+    topStyle: 'shell',
+    topColor: '#9d4edd',
+    tailStyle: 'classic',
+    tailColor: '#00b4d8',
+    accessory: 'crown',
+    skinColor: '#ffdfd3',
+    eyeColor: '#0077b6',
+    bg: 'bg-palace'
+  };
+
+  const hairColors = ['#e63946', '#ffbe0b', '#7b2cbf', '#ff69b4', '#4a2c2a', '#2b2d42', '#00b4d8'];
+  const outfitColors = ['#9d4edd', '#ff4d94', '#00b4d8', '#ffbe0b', '#2ec4b6', '#4361ee', '#f15bb5'];
+  const skinColors = ['#ffdfd3', '#f1c27d', '#e0ac69', '#c68642', '#8d5524'];
+  const eyeColors = ['#0077b6', '#2ec4b6', '#7b2cbf', '#8d5524', '#38b000'];
+
+  const hairBackEl = document.getElementById('hair-back');
+  const hairFrontEl = document.getElementById('hair-front');
+  const topGroupEl = document.getElementById('top-group');
+  const accessoryGroupEl = document.getElementById('accessory-group');
+  const stageEl = document.getElementById('stage');
+
+  function renderMermaid() {
+    // Skin & Eyes
+    ['face', 'neck', 'torso', 'arm-left', 'arm-right'].forEach(id => {
+      document.getElementById(id).setAttribute('fill', state.skinColor);
+    });
+    document.getElementById('iris-left').setAttribute('fill', state.eyeColor);
+    document.getElementById('iris-right').setAttribute('fill', state.eyeColor);
+
+    // Hair Styles
+    if (state.hairStyle === 'wavy') {
+      hairBackEl.innerHTML = `<path d="M128 115 Q95 190 112 275 Q145 255 152 200 L208 200 Q215 255 248 275 Q265 190 232 115 Q180 45 128 115 Z" fill="${state.hairColor}"/>`;
+      hairFrontEl.innerHTML = `<path d="M134 125 Q138 78 180 78 Q222 78 226 125 Q212 95 180 100 Q148 95 134 125 Z" fill="${state.hairColor}"/>`;
+    } else if (state.hairStyle === 'bun') {
+      hairBackEl.innerHTML = `<circle cx="180" cy="65" r="28" fill="${state.hairColor}"/><path d="M132 125 Q135 72 180 72 Q225 72 228 125 Z" fill="${state.hairColor}"/>`;
+      hairFrontEl.innerHTML = `<path d="M134 125 Q142 82 180 82 Q218 82 226 125 Q205 98 180 102 Q155 98 134 125 Z" fill="${state.hairColor}"/>`;
+    } else if (state.hairStyle === 'braid') {
+      hairBackEl.innerHTML = `<path d="M130 120 Q125 180 142 225 L218 225 Q235 180 230 120 Z" fill="${state.hairColor}"/>
+        <circle cx="232" cy="195" r="14" fill="${state.hairColor}"/>
+        <circle cx="236" cy="218" r="13" fill="${state.hairColor}"/>
+        <circle cx="232" cy="240" r="11" fill="${state.hairColor}"/>
+        <circle cx="228" cy="258" r="9" fill="${state.hairColor}"/>`;
+      hairFrontEl.innerHTML = `<path d="M134 125 Q140 75 180 75 Q220 75 226 125 Q205 92 180 98 Q155 92 134 125 Z" fill="${state.hairColor}"/>`;
+    } else if (state.hairStyle === 'bob') {
+      hairBackEl.innerHTML = `<path d="M126 120 Q118 165 135 182 Q150 175 150 150 L210 150 Q210 175 225 182 Q242 165 234 120 Q180 55 126 120 Z" fill="${state.hairColor}"/>`;
+      hairFrontEl.innerHTML = `<path d="M134 122 Q138 78 180 78 Q222 78 226 122 Q195 104 180 104 Q165 104 134 122 Z" fill="${state.hairColor}"/>`;
+    }
+
+    // Top / Dress Styles
+    if (state.topStyle === 'shell') {
+      topGroupEl.innerHTML = `
+        <path d="M148 205 Q162 188 180 208 Q168 228 148 220 Z" fill="${state.topColor}" stroke="#fff" stroke-width="2"/>
+        <path d="M212 205 Q198 188 180 208 Q192 228 212 220 Z" fill="${state.topColor}" stroke="#fff" stroke-width="2"/>
+        <path d="M150 208 Q168 182 180 178 Q192 182 210 208" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3,3"/>`;
+    } else if (state.topStyle === 'princess') {
+      topGroupEl.innerHTML = `
+        <path d="M148 195 Q180 185 212 195 L216 276 Q180 290 144 276 Z" fill="${state.topColor}" stroke="#fff" stroke-width="2"/>
+        <ellipse cx="146" cy="202" rx="14" ry="8" fill="${state.topColor}" stroke="#fff" stroke-width="1.5"/>
+        <ellipse cx="214" cy="202" rx="14" ry="8" fill="${state.topColor}" stroke="#fff" stroke-width="1.5"/>`;
+    } else if (state.topStyle === 'sparkle') {
+      topGroupEl.innerHTML = `
+        <path d="M146 202 Q180 188 214 202 L212 232 Q180 242 148 232 Z" fill="${state.topColor}" stroke="#fff" stroke-width="2"/>
+        <circle cx="165" cy="215" r="3" fill="#fff"/>
+        <circle cx="180" cy="222" r="4" fill="#ffbe0b"/>
+        <circle cx="195" cy="215" r="3" fill="#fff"/>`;
+    }
+
+    // Mermaid Tail
+    document.getElementById('tail-body').setAttribute('fill', state.tailColor);
+    document.getElementById('tail-fin-left').setAttribute('fill', state.tailColor);
+    document.getElementById('tail-fin-right').setAttribute('fill', state.tailColor);
+    document.getElementById('waist-frill').setAttribute('fill', state.tailStyle === 'frilly' ? '#f3d5ff' : state.tailColor);
+    document.getElementById('waist-frill').style.display = state.tailStyle === 'simple' ? 'none' : 'block';
+
+    // Accessories
+    if (state.accessory === 'crown') {
+      accessoryGroupEl.innerHTML = `
+        <path d="M150 86 L158 64 L170 76 L180 54 L190 76 L202 64 L210 86 Z" fill="#ffbe0b" stroke="#fff" stroke-width="2"/>
+        <circle cx="180" cy="70" r="4" fill="#ff4d94"/>
+        <path d="M162 186 Q180 198 198 186" fill="none" stroke="#ffbe0b" stroke-width="3"/>`;
+    } else if (state.accessory === 'starfish') {
+      accessoryGroupEl.innerHTML = `
+        <polygon points="145,88 150,74 155,88 168,88 158,96 162,108 150,100 138,108 142,96 132,88" fill="#ff7b00" stroke="#fff" stroke-width="1.5"/>
+        <path d="M162 186 Q180 198 198 186" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4,3"/>`;
+    } else if (state.accessory === 'flower') {
+      accessoryGroupEl.innerHTML = `
+        <g transform="translate(212, 92)">
+          <circle cx="0" cy="-10" r="7" fill="#ff69b4"/>
+          <circle cx="10" cy="0" r="7" fill="#ff69b4"/>
+          <circle cx="0" cy="10" r="7" fill="#ff69b4"/>
+          <circle cx="-10" cy="0" r="7" fill="#ff69b4"/>
+          <circle cx="0" cy="0" r="5" fill="#ffbe0b"/>
+        </g>`;
+    } else {
+      accessoryGroupEl.innerHTML = '';
+    }
+
+    // Background
+    stageEl.className = `stage ${state.bg}`;
+  }
+
+  function renderPanel(tab) {
+    const title = document.getElementById('panelTitle');
+    const content = document.getElementById('panelContent');
+    content.innerHTML = '';
+
+    if (tab === 'hair') {
+      title.textContent = 'Hairstyle & Color';
+      content.innerHTML = `
+        <div class="options-grid">
+          <div class="option-card ${state.hairStyle==='wavy'?'selected':''}" onclick="setState('hairStyle','wavy','hair')">Wavy Long</div>
+          <div class="option-card ${state.hairStyle==='bun'?'selected':''}" onclick="setState('hairStyle','bun','hair')">Princess Bun</div>
+          <div class="option-card ${state.hairStyle==='braid'?'selected':''}" onclick="setState('hairStyle','braid','hair')">Side Braid</div>
+          <div class="option-card ${state.hairStyle==='bob'?'selected':''}" onclick="setState('hairStyle','bob','hair')">Cute Bob</div>
+        </div>
+        <div class="sub-label">Hair Color</div>
+        <div class="color-row">
+          ${hairColors.map(c => `<div class="color-dot ${state.hairColor===c?'selected':''}" style="background:${c}" onclick="setState('hairColor','${c}','hair')"></div>`).join('')}
+        </div>`;
+    } else if (tab === 'top') {
+      title.textContent = 'Dresses & Tops';
+      content.innerHTML = `
+        <div class="options-grid">
+          <div class="option-card ${state.topStyle==='shell'?'selected':''}" onclick="setState('topStyle','shell','top')">Shell Top</div>
+          <div class="option-card ${state.topStyle==='princess'?'selected':''}" onclick="setState('topStyle','princess','top')">Royal Gown</div>
+          <div class="option-card ${state.topStyle==='sparkle'?'selected':''}" onclick="setState('topStyle','sparkle','top')">Starlight Top</div>
+        </div>
+        <div class="sub-label">Outfit Color</div>
+        <div class="color-row">
+          ${outfitColors.map(c => `<div class="color-dot ${state.topColor===c?'selected':''}" style="background:${c}" onclick="setState('topColor','${c}','top')"></div>`).join('')}
+        </div>`;
+    } else if (tab === 'tail') {
+      title.textContent = 'Mermaid Tail';
+      content.innerHTML = `
+        <div class="options-grid">
+          <div class="option-card ${state.tailStyle==='classic'?'selected':''}" onclick="setState('tailStyle','classic','tail')">Classic Tail</div>
+          <div class="option-card ${state.tailStyle==='frilly'?'selected':''}" onclick="setState('tailStyle','frilly','tail')">Frilly Pearl</div>
+          <div class="option-card ${state.tailStyle==='simple'?'selected':''}" onclick="setState('tailStyle','simple','tail')">Sleek Tail</div>
+        </div>
+        <div class="sub-label">Tail Color</div>
+        <div class="color-row">
+          ${outfitColors.map(c => `<div class="color-dot ${state.tailColor===c?'selected':''}" style="background:${c}" onclick="setState('tailColor','${c}','tail')"></div>`).join('')}
+        </div>`;
+    } else if (tab === 'accessory') {
+      title.textContent = 'Accessories';
+      content.innerHTML = `
+        <div class="options-grid">
+          <div class="option-card ${state.accessory==='crown'?'selected':''}" onclick="setState('accessory','crown','accessory')">Gold Crown</div>
+          <div class="option-card ${state.accessory==='starfish'?'selected':''}" onclick="setState('accessory','starfish','accessory')">Starfish Clip</div>
+          <div class="option-card ${state.accessory==='flower'?'selected':''}" onclick="setState('accessory','flower','accessory')">Sea Flower</div>
+          <div class="option-card ${state.accessory==='none'?'selected':''}" onclick="setState('accessory','none','accessory')">None</div>
+        </div>`;
+    } else if (tab === 'skin') {
+      title.textContent = 'Skin & Eye Color';
+      content.innerHTML = `
+        <div class="sub-label">Skin Tone</div>
+        <div class="color-row">
+          ${skinColors.map(c => `<div class="color-dot ${state.skinColor===c?'selected':''}" style="background:${c}" onclick="setState('skinColor','${c}','skin')"></div>`).join('')}
+        </div>
+        <div class="sub-label" style="margin-top:14px;">Eye Color</div>
+        <div class="color-row">
+          ${eyeColors.map(c => `<div class="color-dot ${state.eyeColor===c?'selected':''}" style="background:${c}" onclick="setState('eyeColor','${c}','skin')"></div>`).join('')}
+        </div>`;
+    } else if (tab === 'bg') {
+      title.textContent = 'Background';
+      content.innerHTML = `
+        <div class="options-grid">
+          <div class="option-card ${state.bg==='bg-palace'?'selected':''}" onclick="setState('bg','bg-palace','bg')">Blue Palace</div>
+          <div class="option-card ${state.bg==='bg-coral'?'selected':''}" onclick="setState('bg','bg-coral','bg')">Pink Coral</div>
+          <div class="option-card ${state.bg==='bg-lagoon'?'selected':''}" onclick="setState('bg','bg-lagoon','bg')">Emerald Lagoon</div>
+          <div class="option-card ${state.bg==='bg-magic'?'selected':''}" onclick="setState('bg','bg-magic','bg')">Magic Purple</div>
+        </div>`;
+    }
+  }
+
+  window.setState = (key, value, tab) => {
+    state[key] = value;
+    renderMermaid();
+    renderPanel(tab);
+  };
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPanel(btn.dataset.tab);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    Object.assign(state, {
+      hairStyle: 'wavy', hairColor: '#e63946',
+      topStyle: 'shell', topColor: '#9d4edd',
+      tailStyle: 'classic', tailColor: '#00b4d8',
+      accessory: 'crown', skinColor: '#ffdfd3',
+      eyeColor: '#0077b6', bg: 'bg-palace'
+    });
+    const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+    renderMermaid();
+    renderPanel(activeTab);
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const svg = document.getElementById('mermaid-svg');
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const canvas = document.createElement('canvas');
+    canvas.width = 720;
+    canvas.height = 1040;
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      ctx.fillStyle = '#0096c7';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.download = 'my-mermaid.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+    img.src = url;
+  });
+
+  renderMermaid();
+  renderPanel('hair');
+</script>
+</body>
+</html>
